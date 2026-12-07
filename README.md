@@ -6,8 +6,8 @@
 > 整理日期：2026-12-07　｜　引导器：OpenCore（1.x，具体版本以引导菜单 / OCC 显示为准）
 > 系统：macOS Ventura 13.7.8　｜　仿冒机型：MacBookPro15,2
 
-> **本仓库只提供配置与文档文本**：`config.plist`、驱动 / 补丁清单与来源说明。
-> kext 可执行文件、`.efi`、`.aml` 补丁、启动主题 / 图标 / 语音 / 字体等**二进制资源不入库**；请按 [`docs/kext-sources.md`](docs/kext-sources.md) 里的作者仓库链接下载对应版本，再按本仓 `config.plist` 的目录与顺序组装。直接 clone 本仓**不能**直接引导启动。
+> **本仓库先提供文档与配置参考**：驱动 / 补丁清单、关键参数、选型理由与适用边界。
+> kext 可执行文件、`.efi`、`.aml` 补丁、启动主题 / 图标 / 语音 / 字体等**二进制资源不入库**；完整 `config.plist` 随后续整包一并发布。请按 [`docs/kext-sources.md`](docs/kext-sources.md) 里的作者仓库链接下载对应版本，再对照本仓文档组装。直接 clone 本仓**不能**直接引导启动。
 
 ---
 
@@ -96,8 +96,9 @@ kbd_fixdisable=1 -igfxhdmidivs -igfxlspcon alcverbs=1 igfxonln=1 alcdelay=500 al
 **安全 / 启动**
 - SIP（csr-active-config）：`0x03030000`（自定义关闭部分，**不要随意执行 `csrutil enable`** 恢复全开启，可能与现有驱动冲突）。
 - SecureBootModel：`None`（Disabled）　｜　Vault：`Optional`。
-- Kernel Quirks：DisableIoMapper、PanicNoKextDump、PowerTimeoutKernelPanic 开启。
-- Booter Quirks：AvoidRuntimeDefrag、SetupVirtualMap 开启。
+- Kernel Quirks 开启：AppleCpuPmCfgLock、AppleXcpmCfgLock、DisableIoMapper、DisableLinkeditJettison、PanicNoKextDump、PowerTimeoutKernelPanic、ThirdPartyDrives。
+- Booter Quirks 开启：AvoidRuntimeDefrag、EnableSafeModeSlide、EnableWriteUnprotector、ProvideCustomSlide、SetupVirtualMap。
+- 启用的 UEFI 驱动：OpenRuntime、OpenHfsPlus、ResetNvramEntry、ToggleSipEntry；OpenCanopy、UsbMouseDxe 未启用。
 
 ---
 
@@ -105,7 +106,7 @@ kbd_fixdisable=1 -igfxhdmidivs -igfxlspcon alcverbs=1 igfxonln=1 alcdelay=500 al
 
 1. **先备齐二进制资源**：按 [`docs/kext-sources.md`](docs/kext-sources.md) 的作者链接下载实测版本的 kext、OpenCore 驱动与工具；本仓不含这些二进制。目录结构对照下方第七节。
 2. **生成你自己的三码**（重要）：
-   - 仓库 `config.plist` 里的序列号 / UUID / MLB / ROM 均为占位符（`PUT-YOUR-*`），**不能直接使用**。
+   - 最终整包 `config.plist` 里的序列号 / UUID / MLB / ROM 均为占位符（`PUT-YOUR-*`），**不能直接使用**。
    - 用 `macserial` 等工具为本机生成一组全新三码，填入 `config.plist` → `PlatformInfo → Generic`：
      - `SystemSerialNumber`、`SystemUUID`、`MLB`、`ROM`（ROM 一般填本机无线 / 有线网卡 MAC）。
 3. 把组装好的 `EFI` 放入 ESP 分区（或引导 U 盘 EFI 目录），BIOS 设为 UEFI 启动，按需关闭安全启动。
@@ -126,26 +127,25 @@ kbd_fixdisable=1 -igfxhdmidivs -igfxlspcon alcverbs=1 igfxonln=1 alcdelay=500 al
 
 ## 七、仓库结构与组装对照
 
-**本仓实际入库的文本文件：**
+**本仓当前入库的文件：**
 
 ```
 dell-5290-2in1-hackintosh-efi/
 ├── README.md                 # 本文件
-├── docs/
-│   └── kext-sources.md       # 各驱动版本 / 标识 / 作者下载来源
-└── EFI/OC/
-    └── config.plist          # 已脱敏配置（三码为占位符）
+└── docs/
+    └── kext-sources.md       # 各驱动版本 / 标识 / 作者下载来源
 ```
 
-**需要自行补齐的二进制目录（按 `docs/kext-sources.md` 下载后放入）：**
+**待整包发布（完整 `config.plist` 与二进制资源）：**
 
 ```
 EFI/OC/
-├── ACPI/        # 13 个本机启用的 SSDT 补丁（见下方清单）
-├── Drivers/     # OpenRuntime / OpenHfsPlus / ResetNvramEntry / ToggleSipEntry 等
-├── Kexts/       # 定版保留的 32 条驱动（含子插件）
-├── Resources/   # 启动主题 / 图标 / 语音 / 字体（可用 OpenCore 默认资源替代）
-├── Tools/       # 排障工具（OpenShell、CleanNvram、CFGLock 等）
+├── config.plist  # 已脱敏配置（三码为占位符），随整包一并发布
+├── ACPI/         # 13 个本机启用的 SSDT 补丁（见下方清单）
+├── Drivers/      # OpenRuntime / OpenHfsPlus / ResetNvramEntry / ToggleSipEntry 等
+├── Kexts/        # 定版保留的 32 条驱动（含子插件）
+├── Resources/    # 启动主题 / 图标 / 语音 / 字体（可用 OpenCore 默认资源替代）
+├── Tools/        # 排障工具（OpenShell、CleanNvram、CFGLock 等）
 └── OpenCore.efi
 ```
 
