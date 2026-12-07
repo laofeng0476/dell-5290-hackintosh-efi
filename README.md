@@ -6,8 +6,8 @@
 > 整理日期：2026-12-07　｜　引导器：OpenCore（1.x，具体版本以引导菜单 / OCC 显示为准）
 > 系统：macOS Ventura 13.7.8　｜　仿冒机型：MacBookPro15,2
 
-> **本仓库先提供文档与配置参考**：驱动 / 补丁清单、关键参数、选型理由与适用边界。
-> kext 可执行文件、`.efi`、`.aml` 补丁、启动主题 / 图标 / 语音 / 字体等**二进制资源不入库**；完整 `config.plist` 随后续整包一并发布。请按 [`docs/kext-sources.md`](docs/kext-sources.md) 里的作者仓库链接下载对应版本，再对照本仓文档组装。直接 clone 本仓**不能**直接引导启动。
+> **本仓为脱敏后的整包 EFI**：含完整 `config.plist`（三码占位）、本机启用的 kext / 驱动 / SSDT 补丁与 OpenCore 资源。
+> 注意：`config.plist` 里的序列号 / UUID / MLB / ROM 均为占位符，**必须先按第五节生成并填入自己的三码**才能引导启动；各驱动版本与作者来源见 [`docs/kext-sources.md`](docs/kext-sources.md)。
 
 ---
 
@@ -104,9 +104,9 @@ kbd_fixdisable=1 -igfxhdmidivs -igfxlspcon alcverbs=1 igfxonln=1 alcdelay=500 al
 
 ## 五、使用步骤（给后来者）
 
-1. **先备齐二进制资源**：按 [`docs/kext-sources.md`](docs/kext-sources.md) 的作者链接下载实测版本的 kext、OpenCore 驱动与工具；本仓不含这些二进制。目录结构对照下方第七节。
+1. **核对整包资源**：本仓已含本机实测版本的 kext、OpenCore 驱动、SSDT 补丁与工具；如需核对版本或重新下载，按 [`docs/kext-sources.md`](docs/kext-sources.md) 的作者链接获取，目录结构见第七节。
 2. **生成你自己的三码**（重要）：
-   - 最终整包 `config.plist` 里的序列号 / UUID / MLB / ROM 均为占位符（`PUT-YOUR-*`），**不能直接使用**。
+   - 仓库 `config.plist` 里的序列号 / UUID / MLB / ROM 均为占位符（`PUT-YOUR-*`），**不能直接使用**。
    - 用 `macserial` 等工具为本机生成一组全新三码，填入 `config.plist` → `PlatformInfo → Generic`：
      - `SystemSerialNumber`、`SystemUUID`、`MLB`、`ROM`（ROM 一般填本机无线 / 有线网卡 MAC）。
 3. 把组装好的 `EFI` 放入 ESP 分区（或引导 U 盘 EFI 目录），BIOS 设为 UEFI 启动，按需关闭安全启动。
@@ -127,26 +127,23 @@ kbd_fixdisable=1 -igfxhdmidivs -igfxlspcon alcverbs=1 igfxonln=1 alcdelay=500 al
 
 ## 七、仓库结构与组装对照
 
-**本仓当前入库的文件：**
+**仓库结构（已含整包 EFI）：**
 
 ```
 dell-5290-2in1-hackintosh-efi/
 ├── README.md                 # 本文件
-└── docs/
-    └── kext-sources.md       # 各驱动版本 / 标识 / 作者下载来源
-```
-
-**待整包发布（完整 `config.plist` 与二进制资源）：**
-
-```
-EFI/OC/
-├── config.plist  # 已脱敏配置（三码为占位符），随整包一并发布
-├── ACPI/         # 13 个本机启用的 SSDT 补丁（见下方清单）
-├── Drivers/      # OpenRuntime / OpenHfsPlus / ResetNvramEntry / ToggleSipEntry 等
-├── Kexts/        # 定版保留的 32 条驱动（含子插件）
-├── Resources/    # 启动主题 / 图标 / 语音 / 字体（可用 OpenCore 默认资源替代）
-├── Tools/        # 排障工具（OpenShell、CleanNvram、CFGLock 等）
-└── OpenCore.efi
+├── docs/
+│   └── kext-sources.md       # 各驱动版本 / 标识 / 作者下载来源
+└── EFI/
+    ├── BOOT/BOOTx64.efi      # OpenCore 启动引导文件
+    └── OC/
+        ├── config.plist       # 已脱敏配置（三码为占位符）
+        ├── ACPI/             # 13 个本机启用的 SSDT 补丁（见下方清单）
+        ├── Drivers/          # OpenRuntime / OpenHfsPlus / ResetNvramEntry / ToggleSipEntry 等
+        ├── Kexts/             # 定版保留的 32 条驱动（含子插件）
+        ├── Resources/         # 启动主题 / 图标 / 语音 / 字体（可用 OpenCore 默认资源替代）
+        ├── Tools/             # 排障工具（OpenShell、CleanNvram、CFGLock 等）
+        └── OpenCore.efi
 ```
 
 ### 本机启用的 ACPI 补丁清单（13 个，作用按补丁命名与常见用途推断，供核对）
