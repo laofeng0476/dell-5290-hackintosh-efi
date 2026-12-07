@@ -94,7 +94,7 @@ kbd_fixdisable=1 -igfxhdmidivs -igfxlspcon alcverbs=1 igfxonln=1 alcdelay=500 al
 ```
 
 **安全 / 启动**
-- SIP（csr-active-config）：`0x03030000`（自定义关闭部分，**不要随意执行 `csrutil enable`** 恢复全开启，可能与现有驱动冲突）。
+- SIP（csr-active-config）：`0x03080000`（自定义关闭部分，**不要随意执行 `csrutil enable`** 恢复全开启，可能与现有驱动冲突）。
 - SecureBootModel：`None`（Disabled）　｜　Vault：`Optional`。
 - Kernel Quirks 开启：AppleCpuPmCfgLock、AppleXcpmCfgLock、DisableIoMapper、DisableLinkeditJettison、PanicNoKextDump、PowerTimeoutKernelPanic、ThirdPartyDrives。
 - Booter Quirks 开启：AvoidRuntimeDefrag、EnableSafeModeSlide、EnableWriteUnprotector、ProvideCustomSlide、SetupVirtualMap。
